@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Japanese OCR Translator</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="wordmark"><span class="seal" id="seal" aria-hidden="true">読</span><h1><a href="/">Japanese OCR Translator</a></h1></div>
+    <div class="job">
+      <label class="field">Task
+        <select id="task">
+          <option value="ocr">Read the text</option>
+          <option value="translate">Read and translate to a text file</option>
+          <option value="compose">Read and translate beside the page</option>
+        </select>
+      </label>
+      <label class="field" data-needs="translation">Into <select id="lang"></select></label>
+      <label class="field" data-needs="translation">Text type <select id="genre"></select></label>
+    </div>
+    <div class="masthead-actions">
+      <button id="openSettings" type="button">Settings</button>
+      <button id="openSave" type="button">Export</button>
+      <button id="start" class="go" type="button">Start</button>
+      <button id="stop" class="halt" type="button" hidden>Stop</button>
+    </div>
+  </header>
+
+  <section class="film" aria-label="Pages">
+    <div class="film-add">
+      <button id="addFiles" type="button">Add files</button>
+      <button id="addFolder" type="button">Add folder</button>
+      <button id="tickAll" type="button" class="quiet">Tick all</button>
+    </div>
+    <div class="film-roll" id="filmRoll"></div>
+  </section>
+
+  <main class="desk">
+    <section class="sheet" aria-label="Page image">
+      <div class="sheet-tools">
+        <button id="zoomOut" type="button" aria-label="Zoom out">−</button>
+        <button id="zoomFit" type="button">Fit</button>
+        <button id="zoomIn" type="button" aria-label="Zoom in">+</button>
+        <details class="marks">
+          <summary>Marks</summary>
+          <div class="marks-menu">
+            <label><input type="checkbox" data-mark="paragraph" checked><i class="swatch paragraph"></i>Paragraphs</label>
+            <label><input type="checkbox" data-mark="table" checked><i class="swatch table"></i>Tables</label>
+            <label><input type="checkbox" data-mark="cell" checked><i class="swatch cell"></i>Table cells</label>
+            <label><input type="checkbox" data-mark="figure" checked><i class="swatch figure"></i>Figures</label>
+            <label><input type="checkbox" data-mark="word"><i class="swatch word"></i>Text lines</label>
+            <label><input type="checkbox" data-mark="order" checked><i class="swatch order"></i>Reading order</label>
+          </div>
+        </details>
+        <span class="parts" id="parts" hidden></span>
+      </div>
+      <div class="sheet-scroll" id="sheetScroll">
+        <div class="welcome" id="welcome">
+          <h2>Drop a scan, photo or PDF here</h2>
+          <p>PDF, JPG, PNG, WebP, BMP or TIFF. Everything is processed on this computer.</p>
+          <button id="welcomeAdd" class="go" type="button">Choose files</button>
+        </div>
+        <div class="paper" id="paper" hidden>
+          <img id="pageImage" alt="Current page">
+          <svg id="marks" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+      </div>
+      <canvas class="closeup" id="closeup" hidden></canvas>
+    </section>
+
+    <section class="reader" aria-label="Results">
+      <div class="reader-head">
+        <label class="field">Show
+          <select id="viewPick">
+            <option value="text">Japanese text</option>
+            <option value="translation">Translation</option>
+            <option value="tables">Tables</option>
+            <option value="figures">Figures</option>
+            <option value="order">Reading order</option>
+            <option value="markdown">Markdown source</option>
+            <option value="json">JSON data</option>
+          </select>
+        </label>
+        <button id="copy" type="button">Copy</button>
+      </div>
+      <div class="reader-body" id="readerBody"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <progress id="runBar" max="1" value="0" hidden></progress>
+    <span id="status">Ready</span>
+    <span class="foot-note"><span id="device">Files stay on this computer</span> · Unofficial, built with YomiToku by Kotaro Kinoshita · CC BY-NC-SA 4.0 · Non-commercial use only</span>
+  </footer>
+
+  <dialog class="drawer" id="settingsDialog" aria-labelledby="settingsTitle">
+    <div class="dialog-head"><h2 id="settingsTitle">Settings</h2><button type="button" data-close>Close</button></div>
+    <fieldset>
+      <legend>Reading</legend>
+      <label class="field">Accuracy
+        <select id="quality"><option value="full">Best accuracy</option><option value="lite">Faster</option></select>
+      </label>
+      <label class="field">Reading order
+        <select id="readingOrder">
+          <option value="auto">Detect automatically</option>
+          <option value="right2left">Vertical, right to left</option>
+          <option value="left2right">Left to right</option>
+          <option value="top2bottom">Top to bottom</option>
+        </select>
+      </label>
+      <label class="field">PDF resolution
+        <select id="dpi"><option value="150">150 DPI</option><option value="200" selected>200 DPI</option><option value="300">300 DPI</option></select>
+      </label>
+      <label class="tick"><input type="checkbox" id="dewarp">Straighten curved or tilted photos</label>
+      <label class="tick"><input type="checkbox" id="ignoreRuby">Leave out furigana</label>
+      <label class="tick"><input type="checkbox" id="ignoreMeta">Leave out page headers and footers</label>
+    </fieldset>
+    <fieldset>
+      <legend>Translation</legend>
+      <label class="field">Model <select id="model"></select></label>
+      <p class="hint" id="modelNote"></p>
+      <button id="pull" type="button" hidden>Download model</button>
+      <progress id="pullBar" max="1" hidden></progress>
+      <label class="field">About this document (optional)
+        <textarea id="context" rows="2" placeholder="Rental contract for an apartment in Osaka"></textarea>
+      </label>
+      <label class="field">Fixed terms (optional, one per line)
+        <textarea id="glossary" rows="3" placeholder="株式会社ミライ = Mirai Inc."></textarea>
+      </label>
+      <label class="tick"><input type="checkbox" id="matchStyle" checked>Keep text colors, bold and italic</label>
+      <label class="tick"><input type="checkbox" id="skipSfx" checked>Leave out sound effects and stray marks</label>
+    </fieldset>
+    <fieldset>
+      <legend>Translated files</legend>
+      <label class="field">Place the translation
+        <select id="position"><option value="right">Right of the page</option><option value="left">Left of the page</option><option value="top">Above the page</option><option value="bottom">Below the page</option></select>
+      </label>
+      <label class="field">Alignment
+        <select id="align"><option value="justify">Justified</option><option value="left">Left</option></select>
+      </label>
+      <label class="tick"><input type="checkbox" id="numbered" checked>Number the text blocks on the page</label>
+      <label class="tick"><input type="checkbox" id="includeOriginal">Add the Japanese original to text files</label>
+      <label class="field">Folder <input type="text" id="outDir" spellcheck="false"></label>
+      <button id="showDir" type="button">Open folder</button>
+      <label class="field">File name (optional) <input type="text" id="baseName" placeholder="Use the original name" spellcheck="false"></label>
+      <p class="hint" id="namePreview"></p>
+    </fieldset>
+  </dialog>
+
+  <dialog class="card" id="saveDialog" aria-labelledby="saveTitle">
+    <div class="dialog-head"><h2 id="saveTitle">Export results</h2><button type="button" data-close>Close</button></div>
+    <label class="field">Format
+      <select id="saveFormat">
+        <option value="md">Markdown</option>
+        <option value="html">HTML</option>
+        <option value="json">JSON</option>
+        <option value="csv">CSV</option>
+        <option value="pdf">Searchable PDF</option>
+        <option value="translated">Original file with translation</option>
+      </select>
+    </label>
+    <label class="field">From
+      <select id="saveScope"><option value="current">This file</option><option value="all">All files</option></select>
+    </label>
+    <div id="saveExtras">
+      <label class="tick"><input type="checkbox" id="saveFigures">Include figure images</label>
+      <label class="tick"><input type="checkbox" id="saveLetters">Include text inside figures</label>
+      <label class="tick"><input type="checkbox" id="saveJoin">Join the lines of a paragraph</label>
+    </div>
+    <p class="hint" id="saveNote" hidden>Keeps the original format and adds the translation where Settings places it. Pages without a translation stay unchanged.</p>
+    <button id="save" class="go" type="button">Export</button>
+  </dialog>
+
+  <div class="drop" id="drop" hidden>Drop to add these files</div>
+  <div class="notices" id="notices" popover="manual" role="status" aria-live="polite"></div>
+  <input type="file" id="pickFiles" multiple hidden accept=".pdf,.jpg,.jpeg,.png,.webp,.bmp,.tif,.tiff">
+  <input type="file" id="pickFolder" webkitdirectory hidden>
+  <script src="/static/app.js"></script>
+</body>
+</html>

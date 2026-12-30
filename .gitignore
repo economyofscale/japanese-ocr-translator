@@ -1,0 +1,25 @@
+.venv/
+__pycache__/
+*.pyc
+
+# Personal settings of this computer
+app/translation_config.json
+
+# Documents and results do not belong in the repository
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.bmp
+*.tif
+*.tiff
+*_translated*
+!docs/*.png
+!app/static/*.webp
+
+.env
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

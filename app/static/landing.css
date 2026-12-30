@@ -1,0 +1,70 @@
+:root {
+  --night: #04352c; /* the sky of the picture */
+  --pine-deep: #083d32;
+  --mist: #dfe6e1;
+  --paper: #fbfcfa;
+  --ink: #14251f;
+  --ink-soft: #51635b;
+  --sun: #ffd84f;
+  --side: clamp(1.25rem, 6vw, 6rem);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1.0625rem/1.6 "Segoe UI Variable Text", "Segoe UI", "Helvetica Neue", "Yu Gothic UI", "Noto Sans CJK JP", sans-serif;
+}
+h1, h2, p, dl, dd { margin: 0; }
+h2 { font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.2; font-weight: 600; text-wrap: balance; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--sun); outline-offset: 4px; }
+
+.open {
+  display: inline-block;
+  padding: 0.7em 1.6em;
+  background: var(--sun);
+  color: var(--pine-deep);
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 4px;
+}
+.open:hover { background: #ffe88f; }
+
+/* The picture fills the width. On wide windows the lake is cut off at the bottom, never the words. */
+.hero { background: var(--night); overflow: hidden; max-height: 100dvh; }
+.scene { position: relative; container-type: inline-size; aspect-ratio: 1586 / 992; }
+.scene h1 { line-height: 0; }
+.scene img { width: 100%; height: auto; }
+.invite { position: absolute; left: 50.2%; top: 51.8%; right: 2%; font-size: 1.35cqw; color: #f4f8f3; }
+.invite p { margin-bottom: 0.75em; }
+
+main section { padding: clamp(3.5rem, 9vw, 7rem) var(--side); }
+main p { max-width: 36rem; margin-top: 1rem; }
+
+.example { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: clamp(2rem, 6vw, 5rem); align-items: center; }
+.example img { width: 100%; height: auto; border: 1px solid #bccac2; }
+
+.kinds { background: var(--mist); }
+.kinds > p { color: var(--ink-soft); }
+.kinds dl { margin-top: 2.5rem; border-top: 1px solid #9fb2a8; }
+.kinds dl > div { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 1rem; padding: 1.4rem 0; border-bottom: 1px solid #9fb2a8; }
+.kinds dt { color: var(--ink-soft); }
+.kinds dd { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.25rem 2rem; font-size: 1.25rem; }
+.kinds [lang="ja"] { font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif CJK JP", serif; font-weight: 600; }
+
+.private { background: var(--pine-deep); color: #eef6f1; }
+.private .open { margin-top: 2rem; }
+
+footer { padding: 1.5rem var(--side); font-size: 0.875rem; color: var(--ink-soft); }
+footer p { max-width: 60rem; }
+
+@media (max-width: 820px) {
+  .hero { max-height: none; }
+  .scene { aspect-ratio: auto; }
+  .invite { position: static; padding: 1.5rem var(--side) 2.5rem; font-size: 1.125rem; }
+  .example { grid-template-columns: minmax(0, 1fr); }
+  .kinds dl > div, .kinds dd { grid-template-columns: minmax(0, 1fr); }
+  .kinds dl > div { gap: 0.25rem; }
+}
